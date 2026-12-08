@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Search, UsersRound } from "lucide-react";
 import { getMarketplaceServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Creators" };
+export const metadata = buildPageMetadata({ title: "Creator directory", description: "Meet the people behind Synthsynd World releases and discover practical work shared by independent makers.", path: "/creators", imageKind: "creator", imageEyebrow: "PEOPLE BEHIND THE RELEASES", noIndex: false });
 const pageSize = 24;
 
 export default async function CreatorsPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ShieldCheck, Star } from "lucide-react";
@@ -6,7 +6,7 @@ import { FeaturedResourceToggle } from "@/components/featured-resource-toggle";
 import { ModerationActions } from "@/components/moderation-actions";
 import { getMarketplaceServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Moderation" };
+export const metadata = buildPageMetadata({ title: "Marketplace moderation", description: "Private staff tools for reviewing marketplace submissions and reports.", path: "/admin", imageKind: "moderation", imageEyebrow: "STAFF WORKSPACE", noIndex: true });
 
 export default async function AdminPage() {
   const client = await getMarketplaceServerClient();

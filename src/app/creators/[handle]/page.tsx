@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Globe2 } from "lucide-react";
@@ -74,14 +75,51 @@ async function load(handle: string, page: number) {
   };
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
-  const { handle } = await params;
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ page?: string }>;
+}): Promise<Metadata> {
+  const [{ handle }, query] = await Promise.all([params, searchParams]);
   const client = await getMarketplaceServerClient();
-  if (!client) return { title: "Creator" };
-  const { data } = await client.from("marketplace_profiles").select("display_name").eq("handle", handle).maybeSingle();
-  return { title: data?.display_name ?? "Creator" };
+  const path = "/creators/" + encodeURIComponent(handle);
+  if (!client) {
+    return buildPageMetadata({
+      title: "Creator profile",
+      description: "Explore public creator profiles and shared marketplace resources.",
+      path,
+      imageKind: "creator",
+      noIndex: true,
+    });
+  }
+  const { data } = await client
+    .from("marketplace_profiles")
+    .select("display_name,handle,bio")
+    .eq("handle", handle)
+    .maybeSingle();
+  if (!data) {
+    return buildPageMetadata({
+      title: "Creator profile",
+      description: "This public creator profile is unavailable.",
+      path,
+      imageKind: "creator",
+      noIndex: true,
+    });
+  }
+  const creatorName = data.display_name || data.handle || "Creator";
+  const bio = typeof data.bio === "string" ? data.bio.replace(/\s+/g, " ").trim() : "";
+  const pageNumber = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  return buildPageMetadata({
+    title: creatorName,
+    description: bio || "Browse public releases and community contributions from " + creatorName + ".",
+    path,
+    imageKind: "creator",
+    imageEyebrow: "CREATOR PROFILE / " + (data.handle || handle),
+    noIndex: pageNumber > 1,
+  });
 }
-
 export default async function CreatorPage({
   params,
   searchParams,

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -7,7 +7,7 @@ import { CollectionCreator } from "@/components/collection-creator";
 import { CollectionManager } from "@/components/collection-manager";
 import { DashboardNav } from "@/components/user-workspace";
 
-export const metadata: Metadata = { title: "Your collections" };
+export const metadata = buildPageMetadata({ title: "Your collections", description: "Create and manage public or private collections in your creator workspace.", path: "/dashboard/collections", imageKind: "workspace", imageEyebrow: "CREATOR STUDIO / COLLECTIONS", noIndex: true });
 
 export default async function MyCollections() {
   const client = await getMarketplaceServerClient();

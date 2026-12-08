@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Bookmark } from "lucide-react";
@@ -7,7 +7,7 @@ import { ListingCard } from "@/components/listing-card";
 import { DashboardNav, RemoveBookmark } from "@/components/user-workspace";
 import type { Listing } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Saved resources" };
+export const metadata = buildPageMetadata({ title: "Saved resources", description: "Return to resources you have saved to your private Synthsynd World account.", path: "/dashboard/bookmarks", imageKind: "workspace", imageEyebrow: "YOUR SAVED WORK", noIndex: true });
 
 export default async function BookmarksPage() {
   const client = await getMarketplaceServerClient();

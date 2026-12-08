@@ -1,3 +1,4 @@
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Boxes, Braces, Command, Compass, Layers3, Search, Sparkles, Wrench } from "lucide-react";
 import { ListingCard } from "@/components/listing-card";
@@ -7,6 +8,7 @@ import { kinds } from "@/lib/types";
 
 const icons = [Compass, Braces, Wrench, Boxes, Layers3, Sparkles, Command, ArrowDownRight];
 
+export const metadata = buildPageMetadata({ title: "The open AI systems marketplace", description: "Discover community-built agents, prompts, tools, skills and bundles. Understand how each one works, then make it part of your own practice.", path: "/", imageKind: "home", imageEyebrow: "AN OPEN INDEX FOR PRACTICAL INTELLIGENCE" });
 export default async function HomePage() {
   const latest = await getLatestListings(4);
   const client = (await import("@/lib/supabase/server")).getMarketplaceServerClient;

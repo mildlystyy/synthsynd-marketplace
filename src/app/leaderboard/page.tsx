@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowUpRight, Award, Download, Flame, Star } from "lucide-react";
 import { getMarketplaceServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Community rankings" };
+export const metadata = buildPageMetadata({ title: "Community rankings", description: "Explore marketplace rankings based on published work and recorded community activity.", path: "/leaderboard", imageKind: "leaderboard", imageEyebrow: "COMMUNITY RANKINGS", noIndex: false });
 type Mode = "resources" | "creators";
 type Sort = "trending" | "popular" | "rated" | "recent";
 

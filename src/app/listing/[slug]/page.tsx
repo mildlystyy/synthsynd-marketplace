@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, CalendarDays, ChevronRight, Star, Tag } from "lucide-react";
@@ -9,7 +10,29 @@ import type { Listing } from "@/lib/types";
 import {ListingViewTracker} from "@/components/listing-view-tracker";
 
 async function getListing(slug:string){const client=await getMarketplaceServerClient();if(!client)return null;const {data}=await client.from("marketplace_listings_public").select("*").eq("slug",slug).maybeSingle();return data as (Listing&{description_md:string;repository_url:string|null;license:string|null;current_version:string|null;published_at:string|null})|null;}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const item=await getListing(slug);return {title:item?.title??"Resource"};}
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const item = await getListing(slug);
+  const path = "/listing/" + encodeURIComponent(slug);
+  if (!item) {
+    return buildPageMetadata({
+      title: "Resource not found",
+      description: "This public marketplace resource is unavailable.",
+      path,
+      imageKind: "resource",
+      imageEyebrow: "COMMUNITY RELEASE",
+      noIndex: true,
+    });
+  }
+  const creator = item.creator_name ? " by " + item.creator_name : "";
+  return buildPageMetadata({
+    title: item.title,
+    description: item.summary || "Explore this community-built " + item.kind + creator + " on Synthsynd World.",
+    path,
+    imageKind: "resource",
+    imageEyebrow: item.kind.toUpperCase() + " / COMMUNITY RELEASE",
+  });
+}
 export default async function ListingDetailPage({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params;const item=await getListing(slug);if(!item)notFound();const client=await getMarketplaceServerClient();if(!client)notFound();
   const {data:{user},error:authError}=await client.auth.getUser();let initialBookmarked=false;let initialBookmarkError=Boolean(authError);

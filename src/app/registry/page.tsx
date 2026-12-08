@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { ListingCard } from "@/components/listing-card";
@@ -6,7 +7,39 @@ import { getMarketplaceServerClient } from "@/lib/supabase/server";
 import type { Listing, ListingKind } from "@/lib/types";
 import {SaveSearch} from "@/components/save-search";
 
-export const metadata: Metadata = { title: "Marketplace registry" };
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const query = typeof params.q === "string" ? params.q.replace(/\s+/g, " ").trim().slice(0, 72) : "";
+  const rawKind = typeof params.kind === "string" ? params.kind : "";
+  const kind = ["agent", "prompt", "tool", "skill", "bundle"].includes(rawKind) ? rawKind : "";
+  const category = typeof params.category === "string" ? params.category.trim().slice(0, 60) : "";
+  const rawSort = typeof params.sort === "string" ? params.sort : "recent";
+  const sort = ["recent", "popular", "rated", "trending"].includes(rawSort) ? rawSort : "recent";
+  const filtered = Boolean(query || kind || category || sort !== "recent");
+  const title = query
+    ? "Search results for “" + query + "”"
+    : [kind, category].filter(Boolean).join(" · ") || "Marketplace registry";
+  const description = query
+    ? "Search the Synthsynd World registry for “" + query + "” across community-built agents, prompts, tools, skills and bundles."
+    : category
+      ? "Explore " + (kind ? kind + " " : "") + "resources in " + category + " from the Synthsynd World community."
+      : kind
+        ? "Browse community-built " + kind + " resources in the Synthsynd World marketplace."
+        : "Search independent agents, tools, skills, prompts and bundles created to solve real problems.";
+  return buildPageMetadata({
+    title,
+    description,
+    path: "/registry",
+    imageKind: "registry",
+    imageEyebrow: query ? "REGISTRY / SEARCH RESULTS" : "THE OPEN REGISTRY",
+    noIndex: filtered,
+  });
+}
 const kindOptions: ListingKind[] = ["agent", "prompt", "tool", "skill", "bundle"];
 
 export default async function RegistryPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

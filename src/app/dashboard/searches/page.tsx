@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
@@ -6,7 +6,7 @@ import { DeleteSavedSearch } from "@/components/delete-saved-search";
 import { DashboardNav } from "@/components/user-workspace";
 import { getMarketplaceServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Saved searches" };
+export const metadata = buildPageMetadata({ title: "Saved searches", description: "Manage search queries saved to your private Synthsynd World account.", path: "/dashboard/searches", imageKind: "workspace", imageEyebrow: "YOUR SEARCHES", noIndex: true });
 
 export default async function SavedSearchesPage() {
   const client = await getMarketplaceServerClient();

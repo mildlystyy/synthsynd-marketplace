@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import { AuthForm } from "@/components/auth-form";
-export const metadata: Metadata = { title: "Recover your account" };
+export const metadata = buildPageMetadata({ title: "Recover your account", description: "Request a password reset for your Synthsynd World account.", path: "/forgot-password", imageKind: "auth", imageEyebrow: "ACCOUNT RECOVERY", noIndex: true });
 export default function RecoverPage(){return <section className="auth-layout"><div className="auth-aside"><span className="section-kicker">Account recovery</span><h1>Back to<br/><em>building.</em></h1><p>Enter the address you use for Synthsynd World. If it belongs to an account, we’ll send a secure recovery link.</p><span className="auth-coordinate">SYNTHSYND WORLD / ACCOUNT RECOVERY</span></div><div className="auth-main"><span className="section-kicker">RECOVER ACCESS</span><h2>Reset your password.</h2><AuthForm mode="recover"/></div></section>;}

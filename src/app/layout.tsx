@@ -1,17 +1,18 @@
 
 import type { Metadata } from "next";
+import { defaultPageMetadata, SITE_ORIGIN } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 import "./marketplace-atelier.css";
 
 export const metadata: Metadata = {
+  ...defaultPageMetadata,
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
-    default: "Synthsynd World — The open AI systems marketplace",
+    default: "The open AI systems marketplace",
     template: "%s — Synthsynd World",
   },
-  description:
-    "Discover and share agents, prompts, tools, skills and collections built by the community.",
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",

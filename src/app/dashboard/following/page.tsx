@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, UsersRound } from "lucide-react";
@@ -6,7 +6,7 @@ import { CreatorFollowButton } from "@/components/creator-follow-button";
 import { DashboardNav } from "@/components/user-workspace";
 import { getMarketplaceServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Creators you follow" };
+export const metadata = buildPageMetadata({ title: "Creators you follow", description: "Manage the creator profiles you follow from your private account.", path: "/dashboard/following", imageKind: "workspace", imageEyebrow: "YOUR CREATOR NETWORK", noIndex: true });
 
 export default async function FollowingPage() {
   const client = await getMarketplaceServerClient();

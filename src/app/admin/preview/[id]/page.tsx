@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { isMarketplaceStaffPreviewAllowed } from "@/lib/admin-preview-access";
 import { getMarketplaceServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Private resource preview" };
+export const metadata = buildPageMetadata({ title: "Private resource preview", description: "A private staff-only preview for an unpublished marketplace submission.", path: "/admin/preview", imageKind: "private-preview", imageEyebrow: "PENDING REVIEW", noIndex: true });
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
