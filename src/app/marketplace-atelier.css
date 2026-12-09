@@ -861,6 +861,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .collection-create-form > button:focus-visible { outline: 3px solid rgba(40,123,113,.27); outline-offset: 3px; }
 .collection-create-form > button:disabled { cursor: wait; opacity: .58; }
 .collection-create-form > .form-message { margin: 0; overflow-wrap: anywhere; }
+
+.password-field { position: relative; display: block; width: 100%; }
+.password-field input { padding-right: 44px; }
+.password-visibility { position: absolute; top: 50%; right: 8px; width: 32px; height: 32px; transform: translateY(-50%); display: grid; place-items: center; border: 0; background: transparent !important; color: #66736d; cursor: pointer; }
+.password-visibility:hover { color: #1b645a; }
+.password-visibility:focus-visible { outline: 2px solid #2b8277; outline-offset: 1px; }
+.password-visibility:disabled { cursor: wait; opacity: .55; }
+.password-requirement { margin: -5px 0 0; color: #707c76; font-size: 10px; line-height: 1.5; }
+.recovery-expired-message a { display: inline-block; margin-left: 4px; color: #1c6b60; text-decoration: underline; }
+.recovery-request-link { margin-top: 12px; }
 .managed-collection-entry {
   min-width: 0;
   margin: 0 0 18px;

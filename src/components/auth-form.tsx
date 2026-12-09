@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getMarketplaceBrowserClient } from "@/lib/supabase/browser";
+import { getRecoveryCallbackUrl } from "@/lib/auth-redirect";
+import { logRecoveryDiagnostic, safeRecoveryErrorCode } from "@/lib/recovery-diagnostics";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" | "recover" }) {
   const [message, setMessage] = useState("");
@@ -26,7 +28,23 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" | "recover" }) 
         if (error) throw error;
         setMessage("Check your inbox to confirm your email. Once confirmed, your creator profile will be ready.");
       } else {
-        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/account/reset-password` });
+        const intentResponse = await fetch("/api/auth/recovery/intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        });
+        if (!intentResponse.ok) {
+          logRecoveryDiagnostic("email_request", { httpStatus: intentResponse.status });
+          const result = await intentResponse.json().catch(() => null) as { error?: string } | null;
+          throw new Error(result?.error || "Password recovery could not be started. Please try again.");
+        }
+        const redirectTo = getRecoveryCallbackUrl(window.location.origin, process.env.NODE_ENV);
+        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+        logRecoveryDiagnostic("email_request", {
+          hasError: Boolean(error),
+          authErrorCode: safeRecoveryErrorCode(error && "code" in error ? error.code : null),
+          authStatus: error && "status" in error && typeof error.status === "number" ? error.status : 0,
+        });
         if (error) throw error;
         setMessage("If an account exists for this address, a recovery link is on its way.");
       }
